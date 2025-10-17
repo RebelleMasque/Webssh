@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigateur Web Avancé</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Barre de navigation Chrome-like */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #4cc9f0;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+
+        .search-bar {
+            flex: 1;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-actions button {
+            background: rgba(76, 201, 240, 0.2);
+            border: none;
+            color: #4cc9f0;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-actions button:hover {
+            background: rgba(76, 201, 240, 0.4);
+        }
+
+        /* Section principale */
+        .main-content {
+            text-align: center;
+        }
+
+        .title {
+            font-size: 36px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4cc9f0, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 40px;
+            color: #b0b0b0;
+        }
+
+        /* Grille de sites */
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        /* Bulles de sites */
+        .site-bubble {
+            position: relative;
+            height: 200px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .site-bubble-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .site-bubble:hover .site-bubble-inner {
+            transform: rotateY(180deg);
+        }
+
+        .site-bubble-front, .site-bubble-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .site-bubble-front {
+            background: linear-gradient(135deg, rgba(76, 201, 240, 0.2), rgba(247, 37, 133, 0.2));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .site-bubble-back {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.2), rgba(76, 201, 240, 0.2));
+            transform: rotateY(180deg);
+            text-align: center;
+        }
+
+        .site-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .site-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .site-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .visit-btn {
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: rgba(76, 201, 240, 0.3);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .visit-btn:hover {
+            background: rgba(76, 201, 240, 0.5);
+            transform: translateY(-3px);
+        }
+
+        /* Animation des bulles */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-15px) rotate(2deg);
+            }
+            50% {
+                transform: translateY(-8px) rotate(-1deg);
+            }
+            75% {
+                transform: translateY(-12px) rotate(1deg);
+            }
+        }
+
+        .site-bubble {
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .site-bubble:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .site-bubble:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .site-bubble:nth-child(4) {
+            animation-delay: 3s;
+        }
+
+        .site-bubble:nth-child(5) {
+            animation-delay: 4s;
+        }
+
+        .site-bubble:nth-child(6) {
+            animation-delay: 5s;
+        }
+
+        .site-bubble:nth-child(7) {
+            animation-delay: 6s;
+        }
+
+        /* Bulle de menu flottante */
+        .menu-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #4cc9f0, #f72585);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 
+                0 8px 25px rgba(76, 201, 240, 0.4),
+                0 0 0 3px rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(76, 201, 240, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: bubbleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes bubbleFloat {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-10px) scale(1.05);
+            }
+        }
+
+        .menu-bubble:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 
+                0 12px 35px rgba(76, 201, 240, 0.6),
+                0 0 0 4px rgba(255, 255, 255, 0.2),
+                0 0 40px rgba(76, 201, 240, 0.5);
+        }
+
+        .menu-bubble.active {
+            background: linear-gradient(135deg, #f72585, #4cc9f0);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 
+                    0 8px 25px rgba(247, 37, 133, 0.4),
+                    0 0 0 3px rgba(255, 255, 255, 0.1),
+                    0 0 30px rgba(247, 37, 133, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    0 8px 25px rgba(247, 37, 133, 0.6),
+                    0 0 0 5px rgba(255, 255, 255, 0.2),
+                    0 0 50px rgba(247, 37, 133, 0.5);
+            }
+            100% {
+                box-shadow: 
+                    0 8px 25px rgba(247, 37, 133, 0.4),
+                    0 0 0 3px rgba(255, 255, 255, 0.1),
+                    0 0 30px rgba(247, 37, 133, 0.3);
+            }
+        }
+
+        .menu-bubble-icon {
+            font-size: 28px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-bubble:hover .menu-bubble-icon {
+            transform: rotate(90deg);
+        }
+
+        /* Menu déroulant */
+        .menu-dropdown {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            min-width: 220px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-dropdown.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(76, 201, 240, 0.3);
+            transform: translateX(-5px);
+            border: 1px solid rgba(76, 201, 240, 0.2);
+        }
+
+        .menu-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .menu-item-icon {
+            font-size: 20px;
+            width: 25px;
+            text-align: center;
+        }
+
+        .menu-item-text {
+            font-weight: 500;
+        }
+
+        /* Bulle de retour */
+        .back-bubble {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f72585, #4cc9f0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 
+                0 8px 25px rgba(247, 37, 133, 0.4),
+                0 0 0 3px rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(247, 37, 133, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: bubbleFloat 4s ease-in-out infinite;
+            display: none;
+        }
+
+        .back-bubble.active {
+            display: flex;
+            animation: pulse 2s infinite;
+        }
+
+        .back-bubble:hover {
+            transform: scale(1.15) rotate(-10deg);
+            box-shadow: 
+                0 12px 35px rgba(247, 37, 133, 0.6),
+                0 0 0 4px rgba(255, 255, 255, 0.2),
+                0 0 40px rgba(247, 37, 133, 0.5);
+        }
+
+        .back-bubble-icon {
+            font-size: 28px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .back-bubble:hover .back-bubble-icon {
+            transform: translateX(-5px);
+        }
+
+        /* Iframe pour la navigation */
+        .browser-frame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 2000;
+            display: none;
+        }
+
+        .browser-frame.active {
+            display: block;
+        }
+
+        .browser-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .browser-url {
+            flex: 1;
+            margin: 0 20px;
+        }
+
+        .browser-url input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            outline: none;
+        }
+
+        .browser-iframe {
+            width: 100%;
+            height: calc(100% - 60px);
+            border: none;
+        }
+
+        /* Modal Historique */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border-radius: 25px;
+            padding: 35px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            background: linear-gradient(90deg, #4cc9f0, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(244, 67, 54, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .history-list {
+            list-style: none;
+        }
+
+        .history-item {
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(10px);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+
+        .history-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(76, 201, 240, 0.2);
+            border-radius: 10px;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-name {
+            font-weight: bold;
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .history-url {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: right;
+        }
+
+        .clear-history {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(244, 67, 54, 0.1));
+            border: 1px solid rgba(244, 67, 54, 0.2);
+            border-radius: 12px;
+            color: #f44336;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .clear-history:hover {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.4), rgba(244, 67, 54, 0.2));
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-bar {
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            .sites-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .menu-bubble, .back-bubble {
+                bottom: 20px;
+                right: 20px;
+                width: 60px;
+                height: 60px;
+            }
+            
+            .back-bubble {
+                left: 20px;
+            }
+            
+            .menu-dropdown {
+                bottom: 100px;
+                right: 20px;
+                min-width: 200px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Barre de navigation Chrome-like -->
+        <nav class="navbar">
+            <div class="logo" onclick="showHome()">WebNavigator</div>
+            <div class="nav-links">
+                <a href="#" class="active">Accueil</a>
+                <a href="#" id="history-tab">Historique</a>
+                <a href="#">Favoris</a>
+                <a href="#">Paramètres</a>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="Rechercher ou saisir une URL">
+            </div>
+            <div class="user-actions">
+                <button>Connexion</button>
+                <button>Menu</button>
+            </div>
+        </nav>
+
+        <!-- Contenu principal -->
+        <div class="main-content">
+            <h1 class="title">Navigateur Web Avancé</h1>
+            <p class="subtitle">Accédez rapidement à vos sites préférés</p>
+
+            <!-- Grille de sites -->
+            <div class="sites-grid">
+                <!-- Site 1 -->
+                <div class="site-bubble" onclick="openSite('https://hackkcah.com/', 'HackKcah')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🔒</div>
+                            <div class="site-name">HackKcah</div>
+                            <div class="site-description">Sécurité et hacking</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">HackKcah</div>
+                            <p>Plateforme dédiée à la sécurité informatique et aux tests d'intrusion.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 2 -->
+                <div class="site-bubble" onclick="openSite('https://sshocean.com/', 'FastOcean')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🌊</div>
+                            <div class="site-name">FastOcean</div>
+                            <div class="site-description">Services SSH premium</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">FastOcean</div>
+                            <p>Fournisseur de services SSH premium avec une vitesse optimisée.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 3 -->
+                <div class="site-bubble" onclick="openSite('https://www.fastssh.com/', 'FastSSH')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🚀</div>
+                            <div class="site-name">FastSSH</div>
+                            <div class="site-description">SSH gratuit et rapide</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">FastSSH</div>
+                            <p>Service SSH gratuit offrant des connexions rapides et sécurisées.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 4 -->
+                <div class="site-bubble" onclick="openSite('https://tcpvpn.com/', 'TcpVPN')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🛡️</div>
+                            <div class="site-name">TcpVPN</div>
+                            <div class="site-description">Services VPN gratuits</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">TcpVPN</div>
+                            <p>Fournisseur de services VPN gratuits avec différentes configurations.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 5 - FreeVPN -->
+                <div class="site-bubble" onclick="openSite('https://www.freevpn.us/', 'FreeVPN')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🛡️</div>
+                            <div class="site-name">FreeVPN</div>
+                            <div class="site-description">VPN gratuit et sécurisé</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">FreeVPN</div>
+                            <p>Service VPN gratuit offrant protection et anonymat en ligne.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 6 - GreenSSH -->
+                <div class="site-bubble" onclick="openSite('https://ww.greenssh.com/', 'GreenSSH')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">🌿</div>
+                            <div class="site-name">GreenSSH</div>
+                            <div class="site-description">SSH écologique</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">GreenSSH</div>
+                            <p>Service SSH respectueux de l'environnement avec serveurs verts.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site 7 - MasterSSH -->
+                <div class="site-bubble" onclick="openSite('https://masterssh.com/', 'MasterSSH')">
+                    <div class="site-bubble-inner">
+                        <div class="site-bubble-front">
+                            <div class="site-icon">👑</div>
+                            <div class="site-name">MasterSSH</div>
+                            <div class="site-description">SSH professionnel</div>
+                        </div>
+                        <div class="site-bubble-back">
+                            <div class="site-name">MasterSSH</div>
+                            <p>Service SSH premium pour utilisateurs avancés et professionnels.</p>
+                            <button class="visit-btn">Visiter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Navigateur Web Avancé &copy; 2025/2026 - code by rebelle masque v1.021</p>
+        </div>
+    </div>
+
+    <!-- Frame du navigateur -->
+    <div class="browser-frame" id="browserFrame">
+        <div class="browser-header">
+            <div class="logo" onclick="closeBrowser()">WebNavigator</div>
+            <div class="browser-url">
+                <input type="text" id="currentUrl" readonly>
+            </div>
+            <div class="user-actions">
+                <button onclick="reloadPage()">🔄</button>
+                <button onclick="closeBrowser()">Fermer</button>
+            </div>
+        </div>
+        <iframe class="browser-iframe" id="browserIframe" src=""></iframe>
+    </div>
+
+    <!-- Bulle de menu flottante -->
+    <div class="menu-bubble active" id="menuBubble">
+        <div class="menu-bubble-icon">☰</div>
+    </div>
+
+    <!-- Bulle de retour -->
+    <div class="back-bubble" id="backBubble">
+        <div class="back-bubble-icon">←</div>
+    </div>
+
+    <!-- Menu déroulant -->
+    <div class="menu-dropdown" id="menuDropdown">
+        <div class="menu-item" onclick="showHome()">
+            <div class="menu-item-icon">🏠</div>
+            <div class="menu-item-text">Accueil</div>
+        </div>
+        <div class="menu-item" onclick="showHistory()">
+            <div class="menu-item-icon">📚</div>
+            <div class="menu-item-text">Historique</div>
+        </div>
+        <div class="menu-item" onclick="showFavorites()">
+            <div class="menu-item-icon">⭐</div>
+            <div class="menu-item-text">Favoris</div>
+        </div>
+        <div class="menu-item" onclick="showSettings()">
+            <div class="menu-item-icon">⚙️</div>
+            <div class="menu-item-text">Paramètres</div>
+        </div>
+        <div class="menu-item" onclick="closeAllModals()">
+            <div class="menu-item-icon">❌</div>
+            <div class="menu-item-text">Fermer</div>
+        </div>
+    </div>
+
+    <!-- Modal Historique -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Historique de navigation</h2>
+                <button class="close-modal" onclick="closeHistoryModal()">×</button>
+            </div>
+            <ul class="history-list" id="historyList">
+                <!-- Les éléments d'historique seront ajoutés ici dynamiquement -->
+            </ul>
+            <button class="clear-history" onclick="clearHistory()">Effacer l'historique</button>
+        </div>
+    </div>
+
+    <script>
+        // Variable pour suivre l'état des sites ouverts
+        let currentSite = null;
+
+        // Fonction pour ouvrir un site dans l'iframe
+        function openSite(url, name) {
+            // Corriger l'URL si nécessaire
+            let finalUrl = url;
+            if (url === 'https://ww.greenssh.com') {
+                finalUrl = 'https://ww.greenssh.com/';
+            }
+            
+            // Mettre à jour l'iframe
+            const iframe = document.getElementById('browserIframe');
+            const browserFrame = document.getElementById('browserFrame');
+            const currentUrl = document.getElementById('currentUrl');
+            const backBubble = document.getElementById('backBubble');
+            
+            iframe.src = finalUrl;
+            currentUrl.value = finalUrl;
+            browserFrame.classList.add('active');
+            backBubble.classList.add('active');
+            
+            // Stocker le site courant
+            currentSite = {
+                url: finalUrl,
+                name: name
+            };
+            
+            // Ajouter à l'historique
+            addToHistory(finalUrl, name);
+        }
+
+        // Fonction pour fermer le navigateur et revenir à l'accueil
+        function closeBrowser() {
+            const browserFrame = document.getElementById('browserFrame');
+            const iframe = document.getElementById('browserIframe');
+            const backBubble = document.getElementById('backBubble');
+            
+            browserFrame.classList.remove('active');
+            iframe.src = '';
+            backBubble.classList.remove('active');
+            currentSite = null;
+        }
+
+        // Fonction pour recharger la page courante
+        function reloadPage() {
+            const iframe = document.getElementById('browserIframe');
+            if (iframe.src) {
+                iframe.src = iframe.src;
+            }
+        }
+
+        // Fonction pour ajouter un site à l'historique
+        function addToHistory(url, name) {
+            // Récupérer l'historique actuel depuis le localStorage
+            let history = JSON.parse(localStorage.getItem('browserHistory')) || [];
+            
+            // Créer un nouvel élément d'historique
+            const historyItem = {
+                id: Date.now(),
+                name: name,
+                url: url,
+                timestamp: new Date().toLocaleString('fr-FR'),
+                icon: getSiteIcon(url)
+            };
+            
+            // Ajouter au début de l'historique
+            history.unshift(historyItem);
+            
+            // Limiter l'historique à 20 éléments
+            if (history.length > 20) {
+                history = history.slice(0, 20);
+            }
+            
+            // Sauvegarder dans le localStorage
+            localStorage.setItem('browserHistory', JSON.stringify(history));
+        }
+
+        // Fonction pour obtenir l'icône du site
+        function getSiteIcon(url) {
+            const domain = url.toLowerCase();
+            if (domain.includes('hackkcah')) return '🔒';
+            if (domain.includes('sshocean') || domain.includes('fastocean')) return '🌊';
+            if (domain.includes('fastssh')) return '🚀';
+            if (domain.includes('tcpvpn')) return '🛡️';
+            if (domain.includes('freevpn')) return '🛡️';
+            if (domain.includes('greenssh')) return '🌿';
+            if (domain.includes('masterssh')) return '👑';
+            return '🌐';
+        }
+
+        // Fonction pour afficher l'historique dans le modal
+        function displayHistory() {
+            const historyList = document.getElementById('historyList');
+            const history = JSON.parse(localStorage.getItem('browserHistory')) || [];
+            
+            // Vider la liste
+            historyList.innerHTML = '';
+            
+            // Ajouter chaque élément d'historique
+            history.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.innerHTML = `
+                    <div class="history-icon">${item.icon}</div>
+                    <div class="history-info">
+                        <div class="history-name">${item.name}</div>
+                        <div class="history-url">${item.url}</div>
+                    </div>
+                    <div class="history-time">${item.timestamp}</div>
+                `;
+                li.addEventListener('click', () => {
+                    openSite(item.url, item.name);
+                    closeHistoryModal();
+                });
+                historyList.appendChild(li);
+            });
+            
+            // Message si l'historique est vide
+            if (history.length === 0) {
+                historyList.innerHTML = '<li class="history-item" style="justify-content: center; color: rgba(255,255,255,0.5);">Aucun site visité</li>';
+            }
+        }
+
+        // Fonction pour effacer l'historique
+        function clearHistory() {
+            if (confirm('Voulez-vous vraiment effacer tout l\'historique ?')) {
+                localStorage.removeItem('browserHistory');
+                displayHistory();
+            }
+        }
+
+        // Fonctions pour le menu
+        function showHome() {
+            closeAllModals();
+            closeBrowser();
+            // Revenir à l'accueil
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showHistory() {
+            closeAllModals();
+            displayHistory();
+            document.getElementById('historyModal').classList.add('active');
+        }
+
+        function showFavorites() {
+            closeAllModals();
+            alert('Fonctionnalité Favoris à venir!');
+        }
+
+        function showSettings() {
+            closeAllModals();
+            alert('Fonctionnalité Paramètres à venir!');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('active');
+        }
+
+        function closeAllModals() {
+            document.getElementById('historyModal').classList.remove('active');
+            document.getElementById('menuDropdown').classList.remove('active');
+        }
+
+        // Gestion de la bulle de menu
+        document.getElementById('menuBubble').addEventListener('click', function() {
+            const menu = document.getElementById('menuDropdown');
+            menu.classList.toggle('active');
+        });
+
+        // Gestion de la bulle de retour
+        document.getElementById('backBubble').addEventListener('click', function() {
+            closeBrowser();
+        });
+
+        // Fermer le menu en cliquant ailleurs
+        document.addEventListener('click', function(event) {
+            const menuBubble = document.getElementById('menuBubble');
+            const menuDropdown = document.getElementById('menuDropdown');
+            
+            if (!menuBubble.contains(event.target) && !menuDropdown.contains(event.target)) {
+                menuDropdown.classList.remove('active');
+            }
+        });
+
+        // Animation supplémentaire au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const bubbles = document.querySelectorAll('.site-bubble');
+            
+            bubbles.forEach((bubble, index) => {
+                // Délai d'apparition progressif
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    bubble.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    bubble.style.opacity = '1';
+                    bubble.style.transform = 'scale(1)';
+                }, 200 * index);
+            });
+
+            // Gestion du clic sur l'onglet Historique
+            document.getElementById('history-tab').addEventListener('click', function(e) {
+                e.preventDefault();
+                showHistory();
+            });
+        });
+    </script>
+</body>
+</html>
